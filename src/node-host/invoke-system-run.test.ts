@@ -230,8 +230,12 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     const binDir = path.join(tmp, "bin");
     fs.mkdirSync(binDir, { recursive: true });
     const runtimePath = path.join(binDir, params.runtime);
-    fs.writeFileSync(runtimePath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    fs.chmodSync(runtimePath, 0o755);
+    if (process.platform === "win32") {
+      fs.writeFileSync(`${runtimePath}.cmd`, "@echo off\r\nexit /b 0\r\n");
+    } else {
+      fs.writeFileSync(runtimePath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      fs.chmodSync(runtimePath, 0o755);
+    }
     const oldPath = process.env.PATH;
     process.env.PATH = `${binDir}${path.delimiter}${oldPath ?? ""}`;
     try {
